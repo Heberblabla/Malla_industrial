@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5eee5">
+  <meta name="description" content="Mapa visual de Ingeniería Industrial con prerrequisitos y seguimiento de cursos.">
+  <title>Ingeniería Industrial · Malla curricular</title>
+  <link rel="stylesheet" href="./estilos.css">
+  <script defer src="./cursos.js"></script>
+  <script defer src="./grafo.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body id="inicio">
+  <a class="skip" href="#malla">Ir a la malla</a>
+  <main class="shell">
+    <header class="masthead">
+      <div>
+        <p class="overline"><span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span> Malla curricular <span class="plan">INDS26P3A</span></p>
+        <h1>Ingeniería <em>Industrial</em></h1>
+        <p class="intro">Selecciona un curso para ver su ficha. Cambia su estado desde la tarjeta.</p>
+      </div>
+
+      <dl class="plan-facts" aria-label="Datos del plan">
+        <div><dt>Campus</dt><dd>Arequipa</dd></div>
+        <div><dt>Modalidad</dt><dd>Presencial</dd></div>
+      </dl>
+    </header>
+
+    <section class="plan-progress" aria-labelledby="progress-title">
+      <div class="summary-heading">
+        <h2 id="progress-title">Avance del plan de estudios</h2>
+        <a class="map-link" href="#malla">Ver malla <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="metrics">
+        <article class="metric">
+          <h3>Cursos obligatorios</h3>
+          <dl>
+            <div><dt>Requeridos</dt><dd id="courses-required">—</dd></div>
+            <div><dt>Completados</dt><dd id="courses-completed">—</dd></div>
+            <div><dt>Pendientes</dt><dd id="courses-pending">—</dd></div>
+          </dl>
+          <progress id="courses-progress" value="0" aria-label="Avance de cursos obligatorios"></progress>
+        </article>
+        <article class="metric">
+          <h3>Créditos obligatorios</h3>
+          <dl>
+            <div><dt>Requeridos</dt><dd id="mandatory-required">—</dd></div>
+            <div><dt>Completados</dt><dd id="mandatory-completed">—</dd></div>
+            <div><dt>Pendientes</dt><dd id="mandatory-pending">—</dd></div>
+          </dl>
+          <progress id="mandatory-progress" value="0" aria-label="Avance de créditos obligatorios"></progress>
+        </article>
+        <article class="metric">
+          <h3>Créditos electivos</h3>
+          <dl>
+            <div><dt>Requeridos</dt><dd id="elective-required">—</dd></div>
+            <div><dt>Completados</dt><dd id="elective-completed">—</dd></div>
+            <div><dt>Pendientes</dt><dd id="elective-pending">—</dd></div>
+          </dl>
+          <progress id="elective-progress" value="0" aria-label="Avance de créditos electivos"></progress>
+        </article>
+      </div>
+      <div class="summary-notes">
+        <p>Los cursos en curso y reprobados cuentan como pendientes.</p>
+        <p id="storage-note">El avance se guarda en este navegador.</p>
+      </div>
+    </section>
+
+    <noscript>Activa JavaScript para ver el grafo y registrar tu avance.</noscript>
+    <section class="workspace" id="malla" aria-label="Grafo de prerrequisitos">
+      <div class="toolbar" id="toolbar">
+        <div class="tools">
+          <div class="map-info">
+            <div id="map-count" class="map-count">10 ciclos · 75 cursos</div>
+            <div class="selection" id="selection" hidden>
+              <span id="selection-name"></span>
+              <button class="detail-toggle" id="detail-toggle" type="button" aria-haspopup="dialog">Ver ficha</button>
+              <button class="clear" id="clear" type="button" aria-label="Quitar selección" title="Quitar selección">×</button>
+            </div>
+          </div>
+          <div class="actions">
+            <label class="map-option">
+              <input type="checkbox" id="preview-complete">
+              <span>Todo aprobado</span>
+            </label>
+            <label class="map-option">
+              <input type="checkbox" id="focus-route" autocomplete="off">
+              <span>Enfocar ruta</span>
+            </label>
+            <button class="fit reset-button" id="reset" type="button" aria-label="Restablecer avance y vista" title="Volver al avance del PDF y a la vista inicial" hidden>Restablecer</button>
+            <label class="picker">
+              <span class="sr-only">Ir a un ciclo</span>
+              <select id="cycle-picker"><option value="" selected disabled>Ir al ciclo</option></select>
+            </label>
+            <div class="map-zoom" id="map-zoom">
+              <span class="zoom-caption">Mapa</span>
+              <div class="zoom" role="group" aria-label="Zoom general">
+                <button id="smaller" type="button" aria-label="Alejar el mapa">−</button>
+                <span id="zoom-level">100%</span>
+                <button id="larger" type="button" aria-label="Acercar el mapa">+</button>
+              </div>
+              <button class="fit" id="fit" type="button">Ajustar</button>
+            </div>
+            <div class="camera-controls" role="group" aria-label="Cámara del grafo">
+              <button class="fit camera-tool" id="lens" type="button" aria-pressed="false">
+                <svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="6.6" cy="6.6" r="3.8"/><path d="m9.6 9.6 3.4 3.4"/></svg>
+                Lupa
+              </button>
+              <button class="fit camera-tool" id="hand" type="button" aria-pressed="false">
+                <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4.5 8V4.2a1 1 0 0 1 2 0v2.9-4a1 1 0 0 1 2 0v4-3a1 1 0 0 1 2 0v3.4-2a1 1 0 0 1 2 0v4.4c0 2.5-1.4 4-3.9 4H8a3.8 3.8 0 0 1-3-1.5L2.4 9.2a1 1 0 0 1 1.5-1.3l1.2 1.3"/></svg>
+                Mano
+              </button>
+              <div class="zoom" id="camera-zoom" role="group" aria-label="Zoom de la cámara" hidden>
+                <button id="camera-smaller" type="button" aria-label="Alejar la cámara">−</button>
+                <span id="camera-level">110%</span>
+                <button id="camera-larger" type="button" aria-label="Acercar la cámara">+</button>
+              </div>
+              <button class="fit" id="exit-camera" type="button" hidden>Cerrar cámara</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="key">
+          <ul aria-label="Leyenda de las flechas">
+            <li><i class="key-line ready" aria-hidden="true"></i>Aprobado</li>
+            <li><i class="key-line course-line" aria-hidden="true"></i>En curso</li>
+            <li><i class="key-line waiting" aria-hidden="true"></i>Pendiente</li>
+            <li><span class="key-cross" aria-hidden="true">×</span>Ruta reprobada</li>
+          </ul>
+          <span class="pan-hint" id="pan-hint" hidden></span>
+        </div>
+        <output id="notice" class="notice" role="status" aria-atomic="true"></output>
+      </div>
+
+      <div class="viewport" id="viewport" tabindex="0" aria-label="Malla desplazable">
+        <div id="size" class="board-size">
+          <div id="board" class="board">
+            <svg id="wires" class="wires" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg>
+            <div id="ranks"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <dialog class="course-detail" id="course-detail" aria-labelledby="detail-title">
+      <div class="detail-heading">
+        <p id="detail-context"></p>
+        <form method="dialog"><button class="clear" aria-label="Cerrar ficha">×</button></form>
+      </div>
+      <h2 id="detail-title"></h2>
+      <dl class="detail-values">
+        <div><dt>Código</dt><dd id="detail-code"></dd></div>
+        <div><dt>Horas semanales</dt><dd id="detail-hours"></dd></div>
+        <div><dt>Créditos</dt><dd id="detail-credits"></dd></div>
+        <div><dt>Estado</dt><dd id="detail-status"></dd></div>
+      </dl>
+      <section class="detail-connections" aria-labelledby="detail-prerequisites">
+        <h3 id="detail-prerequisites">Prerrequisitos</h3>
+        <ul id="detail-requires"></ul>
+        <p id="detail-no-requires" hidden>Sin prerrequisitos en la malla.</p>
+      </section>
+      <section class="detail-connections" aria-labelledby="detail-dependents">
+        <h3 id="detail-dependents">Cursos que dependen de este</h3>
+        <ul id="detail-next"></ul>
+        <p id="detail-no-next" hidden>La ruta termina aquí.</p>
+      </section>
+    </dialog>
+
+    <footer class="footer">
+      <span>Plan de estudios INDS26P3A · Ingeniería Industrial</span>
+      <a href="#inicio">Volver arriba ↑</a>
+    </footer>
+  </main>
+</body>
+</html>
